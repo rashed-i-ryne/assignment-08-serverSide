@@ -6,6 +6,7 @@ import { objectIdParamSchema } from "../validators/event.validator.js";
 
 const router = Router();
 
+router.get("/my-joins", requireAuth, joinController.listMyJoinedEvents);
 router.get("/my", requireAuth, joinController.listMyJoinedEvents);
 
 router.get(
