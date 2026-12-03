@@ -7,6 +7,8 @@ import { env } from "./config/env.js";
 const hasGoogleCredentials =
   Boolean(env.googleClientId) && Boolean(env.googleClientSecret);
 
+const isProduction = env.nodeEnv === "production";
+
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   secret: env.betterAuthSecret,
@@ -25,6 +27,14 @@ export const auth = betterAuth({
         },
       }
     : {}),
+  advanced: {
+    defaultCookieAttributes: isProduction
+      ? {
+          sameSite: "none",
+          secure: true,
+        }
+      : {},
+  },
   plugins: [jwt()],
   trustedOrigins: [env.clientUrl],
 });
