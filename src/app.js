@@ -3,6 +3,8 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth.js";
 import { env } from "./config/env.js";
+import apiRoutes from "./routes/index.js";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
 
 export const createApp = () => {
   const app = express();
@@ -26,12 +28,10 @@ export const createApp = () => {
     });
   });
 
-  app.get("/api/v1/health", (_req, res) => {
-    res.status(200).json({
-      success: true,
-      status: "healthy",
-    });
-  });
+  app.use("/api/v1", apiRoutes);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 };
