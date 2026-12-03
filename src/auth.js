@@ -7,7 +7,11 @@ import { env } from "./config/env.js";
 const hasGoogleCredentials =
   Boolean(env.googleClientId) && Boolean(env.googleClientSecret);
 
-const isProduction = env.nodeEnv === "production";
+const isSecureEnv =
+  env.nodeEnv === "production" ||
+  Boolean(env.betterAuthUrl?.startsWith("https://"));
+
+const normalizedClientUrl = env.clientUrl?.replace(/\/+$/, "");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
@@ -28,7 +32,8 @@ export const auth = betterAuth({
       }
     : {}),
   advanced: {
-    defaultCookieAttributes: isProduction
+    useSecureCookies: isSecureEnv,
+    defaultCookieAttributes: isSecureEnv
       ? {
           sameSite: "none",
           secure: true,
@@ -36,5 +41,5 @@ export const auth = betterAuth({
       : {},
   },
   plugins: [jwt()],
-  trustedOrigins: [env.clientUrl],
+  trustedOrigins: [normalizedClientUrl].filter(Boolean),
 });
