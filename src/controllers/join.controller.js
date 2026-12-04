@@ -10,6 +10,18 @@ export const joinCommunityEvent = asyncHandler(async (req, res) => {
   });
 });
 
+export const leaveCommunityEvent = asyncHandler(async (req, res) => {
+  const result = await joinService.leaveEvent(
+    req.params.eventId,
+    req.user.email
+  );
+  res.status(200).json({
+    success: true,
+    message: "You have left this event.",
+    data: result,
+  });
+});
+
 export const listMyJoinedEvents = asyncHandler(async (req, res) => {
   const joinedEvents = await joinService.getUserJoinedEvents(req.user.email);
   res.status(200).json({

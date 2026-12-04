@@ -23,4 +23,11 @@ router.post(
   joinController.joinCommunityEvent
 );
 
+router.delete(
+  "/:eventId",
+  requireAuth,
+  validateParams(objectIdParamSchema("eventId")),
+  joinController.leaveCommunityEvent
+);
+
 export default router;

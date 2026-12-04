@@ -36,6 +36,19 @@ export const joinEvent = async (eventId, user) => {
   };
 };
 
+export const leaveEvent = async (eventId, userEmail) => {
+  const result = await collections.joinedEvents().deleteOne({
+    eventId: new ObjectId(eventId),
+    userEmail,
+  });
+
+  if (result.deletedCount === 0) {
+    throw new ApiError(404, "You have not joined this event.");
+  }
+
+  return { joined: false };
+};
+
 export const getUserJoinedEvents = async (userEmail) => {
   const pipeline = [
     { $match: { userEmail } },
