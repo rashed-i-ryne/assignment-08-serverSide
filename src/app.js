@@ -9,10 +9,17 @@ import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js"
 export const createApp = () => {
   const app = express();
 
+  const allowedOrigins = [
+    "http://localhost:3000",
+    "https://assignment-08-client-side.vercel.app",
+    env.clientUrl,
+  ].filter(Boolean);
+
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin: allowedOrigins,
       credentials: true,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     })
   );
 

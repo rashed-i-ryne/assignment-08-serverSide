@@ -32,6 +32,14 @@ router.post(
   eventController.createNewEvent
 );
 
+router.put(
+  "/:id",
+  requireAuth,
+  validateParams(objectIdParamSchema("id")),
+  validateBody(updateEventSchema),
+  eventController.updateEvent
+);
+
 router.patch(
   "/:id",
   requireAuth,
