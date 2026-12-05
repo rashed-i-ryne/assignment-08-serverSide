@@ -3,7 +3,13 @@ import { collections } from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { getEventById } from "./event.service.js";
 
+const normalizeEmail = (email) => email?.trim().toLowerCase() || "";
+
 export const joinEvent = async (eventId, user) => {
+  if (!ObjectId.isValid(eventId)) {
+    throw new ApiError(400, "Invalid event ID format.");
+  }
+
   const event = await getEventById(eventId);
 
   if (new Date(event.eventDate).getTime() <= Date.now()) {
@@ -11,10 +17,11 @@ export const joinEvent = async (eventId, user) => {
   }
 
   const eventObjectId = new ObjectId(eventId);
+  const userEmail = normalizeEmail(user.email);
 
   const alreadyJoined = await collections.joinedEvents().findOne({
     eventId: eventObjectId,
-    userEmail: user.email,
+    userEmail,
   });
 
   if (alreadyJoined) {
@@ -24,7 +31,7 @@ export const joinEvent = async (eventId, user) => {
   const joinRecord = {
     eventId: eventObjectId,
     userId: user.id,
-    userEmail: user.email,
+    userEmail,
     joinedAt: new Date(),
   };
 
@@ -37,9 +44,15 @@ export const joinEvent = async (eventId, user) => {
 };
 
 export const leaveEvent = async (eventId, userEmail) => {
+  if (!ObjectId.isValid(eventId)) {
+    throw new ApiError(400, "Invalid event ID format.");
+  }
+
+  const normalizedEmail = normalizeEmail(userEmail);
+
   const result = await collections.joinedEvents().deleteOne({
     eventId: new ObjectId(eventId),
-    userEmail,
+    userEmail: normalizedEmail,
   });
 
   if (result.deletedCount === 0) {
@@ -50,8 +63,10 @@ export const leaveEvent = async (eventId, userEmail) => {
 };
 
 export const getUserJoinedEvents = async (userEmail) => {
+  const normalizedEmail = normalizeEmail(userEmail);
+
   const pipeline = [
-    { $match: { userEmail } },
+    { $match: { userEmail: normalizedEmail } },
     {
       $lookup: {
         from: "events",
@@ -75,9 +90,15 @@ export const getUserJoinedEvents = async (userEmail) => {
 };
 
 export const checkUserJoinedStatus = async (eventId, userEmail) => {
+  if (!ObjectId.isValid(eventId)) {
+    return false;
+  }
+
+  const normalizedEmail = normalizeEmail(userEmail);
+
   const record = await collections.joinedEvents().findOne({
     eventId: new ObjectId(eventId),
-    userEmail,
+    userEmail: normalizedEmail,
   });
   return Boolean(record);
 };
